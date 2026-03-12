@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SafeFlow - Interamerican School</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700&family=Open+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        /* estilos base generales */
+        body { margin: 0; padding: 0; font-family: 'Open Sans', sans-serif; }
+        .error { color: #ff4757; }
+        .exito { color: #2ed573; }
+
+        /* fondo animado */
+        .container-fondo {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            z-index: -1; background: #000000; overflow: hidden;
+        }
+
+        .pattern-bg {
+            width: 100%; height: 100%;
+            background: repeating-linear-gradient(135deg, #000000 0px, #ffffff 60px, #00000099 70px, #ffffff 130px);
+        }
+
+        /* contenedores */
+        .tarjeta-principal {
+            max-width: 1000px; margin: 40px auto; background: rgba(255, 255, 255, 0.95); 
+            padding: 50px 70px; border-radius: 30px; text-align: center; 
+            box-shadow: 0 20px 50px rgba(0, 7, 100, 0.5); position: relative;
+            animation: aparecer 0.5s ease;
+        }
+
+        #inicio-container, #login-container, #registro-container, #perfil-container {
+            max-width: 450px; margin: 10vh auto;
+        }
+
+        #login-container, #registro-container, #app-principal, #perfil-container {
+            display: none; 
+        }
+
+        #registro-container, #perfil-container {
+            max-width: 600px; margin: 5vh auto; padding: 30px 50px;
+        }
+
+        /* estilos de textos y titulos */
+        h1.titulo { font-family: 'Montserrat', sans-serif; font-size: 70px; color: #030ea1; margin: 0; }
+        h1.titulo-login { font-size: 50px; }
+        h2.subtitulo { font-size: 22px; font-weight: 300; color: #555; letter-spacing: 4px; margin: 0; }
+        hr.linea { border: none; height: 5px; background-color: #030ea1; width: 100%; margin: 25px 0; }
+        h2.instruccion { font-family: 'Lexend', sans-serif; font-size: 18px; font-weight: 400; color: #555; letter-spacing: 2px; margin: 20px 0; }
+
+        /* Formularios */
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; text-align: left; }
+        .form-seccion-titulo { grid-column: span 2; font-family: 'Lexend', sans-serif; font-size: 16px; color: #030ea1; margin-top: 15px; margin-bottom: 5px; border-bottom: 2px solid #ddd; }
+
+        .login-input {
+            width: 100%; background: #3D3D3D; color: white; border: none; border-radius: 12px;
+            padding: 15px; margin: 10px 0; font-family: 'Open Sans', sans-serif; font-size: 14px;
+            box-sizing: border-box; outline: none;
+        }
+        select.login-input { appearance: none; cursor: pointer; }
+        .login-input::placeholder { color: #aaa; }
+        .full-width { grid-column: span 2; }
+
+        /* Input Contraseña con Ojo */
+        .password-wrapper { position: relative; display: block; width: 100%; }
+        .btn-ojo {
+            position: absolute; right: 15px; top: 50%; transform: translateY(-50%);
+            background: none; border: none; color: #aaa; cursor: pointer; font-size: 16px; outline: none;
+        }
+
+        /* Alumnos dinámicos */
+        .alumno-box { background: #f9f9f9; padding: 15px; border-radius: 12px; margin-bottom: 15px; border: 1px solid #ddd; }
+        .btn-add-alumno { background-color: #1e90ff; color: white; border: none; padding: 10px; border-radius: 8px; cursor: pointer; font-family: 'Lexend', sans-serif; width: 100%; margin-top: 10px; }
+
+        /* Contenedor de Búsqueda App Principal */
+        .contenedor-busqueda { display: flex; align-items: center; justify-content: center; gap: 15px; margin: 30px auto 10px auto; width: 100%; }
+        .search-label { display: flex; align-items: center; background: #3D3D3D; border-radius: 12px; padding: 10px; width: 280px; }
+        .search-label input { color: white; border: none; background: transparent; outline: none; width: 100%; font-family: 'Open Sans', sans-serif; }
+
+        /* Botones */
+        .btn-mandar { border: none; background-color: #1500b4; padding: 15px 20px; font-size: 14px; font-weight: 700; color: #fff; border-radius: 8px; box-shadow: 0px 5px 0px 0px #3e30ff; cursor: pointer; transition: 0.1s; width: 100%; margin-top: 15px; font-family: 'Lexend', sans-serif; }
+        .btn-mandar:active { transform: translateY(5px); box-shadow: 0px 0px 0px 0px #3e30ff; }
+        .btn-add { background-color: #2ed573; box-shadow: 0px 5px 0px 0px #26af5f; }
+        .btn-add:active { box-shadow: 0px 0px 0px 0px #26af5f; }
+        .btn-volver { background-color: transparent; color: #555; box-shadow: none; border: 2px solid #ccc; margin-top: 10px; }
+        .btn-volver:active { transform: translateY(2px); box-shadow: none; }
+        .btn-busqueda { width: auto; padding: 10px 20px; font-size: 12px; }
+        .btn-peligro { background-color: #ff4757; box-shadow: 0px 5px 0px 0px #cc3845; }
+        .btn-peligro:active { box-shadow: 0px 0px 0px 0px #cc3845; }
+
+        /* Perfil Layout */
+        .perfil-info { text-align: left; background: #f1f2f6; padding: 20px; border-radius: 15px; margin-bottom: 20px; }
+        .perfil-info p { margin: 5px 0; font-size: 15px; }
+
+        /* App Principal Layout */
+        .btn-cuenta-top { position: absolute; top: 20px; right: 20px; background: #030ea1; color: white; border: none; padding: 10px 15px; border-radius: 8px; cursor: pointer; font-family: 'Lexend', sans-serif; font-size: 12px; }
+        .contenedor-tarjetas-activas { display: flex; justify-content: space-between; gap: 30px; width: 100%; margin-top: 10px; min-height: 190px; }
+        .columna-activa { flex: 1; display: flex; flex-direction: column; align-items: center; }
+        .mensaje-estado { font-family: 'Lexend', sans-serif; font-size: 14px; margin-top: 10px; margin-bottom: 15px; min-height: 20px; font-weight: 500; }
+        #tarjeta-alumno, #tarjeta-co2 { display: none; background: white; border-radius: 15px; padding: 20px; width: 100%; box-sizing: border-box; box-shadow: 0 10px 25px rgba(0,0,0,0.1); border: 1px solid #e0e0e0; text-align: left; font-family: 'Lexend', sans-serif; animation: aparecer 0.4s ease; }
+        #tarjeta-co2 { text-align: center; border: 2px solid #2ed573; }
+
+        @keyframes aparecer { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes pop { 0% { transform: scale(1); } 50% { transform: scale(1.4); color: #1500b4; } 100% { transform: scale(1); } }
+        .animar-pop { animation: pop 0.4s ease; display: inline-block; }
+
+        .info-line { font-size: 16px; margin: 10px 0; }
+        .info-line b { color: #030ea1; }
+        .btn-listo { background-color: #2ed573; color: white; border: none; padding: 10px; border-radius: 8px; cursor: pointer; font-weight: bold; width: 100%; margin-top: 15px; box-shadow: 0px 4px 0px 0px #26af5f; transition: 0.1s; display: none; }
+        .btn-listo:active { transform: translateY(4px); box-shadow: 0px 0px 0px 0px #26af5f; }
+
+        /* Estados del Temporizador */
+        .estado-llamado { background-color: #ff4757; color: white; padding: 12px; border-radius: 8px; text-align: center; font-weight: bold; margin-bottom: 15px; font-size: 18px; transition: background-color 0.3s ease;}
+        .estado-camino { background-color: #ffa502; color: white; padding: 12px; border-radius: 8px; text-align: center; font-weight: bold; margin-bottom: 15px; font-size: 18px; transition: background-color 0.3s ease;}
+        .estado-puerta { background-color: #1e90ff; color: white; padding: 12px; border-radius: 8px; text-align: center; font-weight: bold; margin-bottom: 15px; font-size: 18px; transition: background-color 0.3s ease;}
+        .estado-oculto { display: none; }
+
+        .contenedor-inferior { display: flex; justify-content: space-between; margin-top: 40px; gap: 20px; border-top: 2px solid #eee; padding-top: 20px; }
+        .columna { flex: 1; text-align: left; font-family: 'Open Sans', sans-serif; }
+        .divisor-vertical { width: 2px; background-color: #ddd; margin: 0 10px; align-self: stretch; }
+        .item-historial { background: #fff; padding: 12px; margin-bottom: 8px; border-radius: 8px; border-left: 6px solid #1500b4; box-shadow: 0 2px 5px rgba(0,0,0,0.05); font-size: 14px; }
+        .item-co2 { border-left: 6px solid #2ed573; }
+
+        .lista-acompanantes { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 10px; }
+        .badge-nino { background: #e3f2fd; border: 1px solid #2196f3; padding: 5px 12px; border-radius: 20px; font-family: 'Lexend', sans-serif; font-size: 12px; display: flex; align-items: center; gap: 5px; }
+        .badge-nino button { background: none; border: none; color: #ff4757; cursor: pointer; font-weight: bold; }
+        .corner-text { position: fixed; bottom: 15px; right: 20px; font-family: 'Lexend', sans-serif; font-size: 11px; color: rgb(255, 8, 0); z-index: 9999; pointer-events: none; text-transform: uppercase; letter-spacing: 2px; }
+    </style>
+</head>
+<body>
+
+    <div class="container-fondo"><div class="pattern-bg"></div></div>
+
+    <div id="inicio-container" class="tarjeta-principal">
+        <h1 class="titulo titulo-login">SafeFlow</h1>
+        <h2 class="subtitulo" style="font-size: 16px;">Interamerican School</h2>
+        <hr class="linea">
+        <h2 class="instruccion">Bienvenido al Portal de Padres</h2>
+        <button class="btn-mandar" onclick="mostrarPantalla('login-container')">INICIAR SESIÓN</button>
+        <button class="btn-mandar btn-add" onclick="mostrarPantalla('registro-container')">REGISTRARSE</button>
+    </div>
+
+    <div id="login-container" class="tarjeta-principal">
+        <h1 class="titulo titulo-login">SafeFlow</h1>
+        <h2 class="subtitulo" style="font-size: 16px;">Iniciar Sesión</h2>
+        <hr class="linea">
+        <form id="loginForm">
+            <input type="text" id="usuario-login" class="login-input" placeholder="Usuario (ej. jaime)" required autocomplete="off">
+            <div class="password-wrapper">
+                <input type="password" id="password-login" class="login-input" placeholder="Contraseña" required>
+                <button type="button" class="btn-ojo" onclick="togglePassword('password-login')">👁️</button>
+            </div>
+            <button type="submit" class="btn-mandar">INGRESAR</button>
+            <button type="button" class="btn-mandar btn-volver" onclick="mostrarPantalla('inicio-container')">Volver</button>
+        </form>
+        <p id="mensaje-login" class="mensaje-estado"></p>
+    </div>
+
+    <div id="registro-container" class="tarjeta-principal">
+        <h1 class="titulo titulo-login">Registro</h1>
+        <h2 class="subtitulo" style="font-size: 16px;">Crea tu cuenta familiar</h2>
+        <hr class="linea">
+        <form id="registroForm">
+            <div class="form-grid">
+                <div class="form-seccion-titulo">Datos del Tutor / Padre</div>
+                <input type="text" id="reg-padre-nombre" class="login-input full-width" placeholder="Nombre Completo del Padre" required>
+                <input type="date" id="reg-padre-fecha" class="login-input" required title="Fecha de Nacimiento (Debe ser mayor de edad)">
+                <input type="tel" id="reg-padre-tel" class="login-input" placeholder="Teléfono (10 dígitos)" required>
+                
+                <input type="text" id="reg-usuario" class="login-input" placeholder="Crea un Usuario" required>
+                <div class="password-wrapper" style="grid-column: span 1; margin-top: 10px;">
+                    <input type="password" id="reg-password" class="login-input" style="margin:0;" placeholder="Crea una Contraseña" required>
+                    <button type="button" class="btn-ojo" onclick="togglePassword('reg-password')">👁️</button>
+                </div>
+
+                <div class="form-seccion-titulo">Datos del Alumno Mayor</div>
+            </div>
+
+            <div id="contenedor-alumnos-registro">
+                <div class="alumno-box form-grid">
+                    <input type="text" class="login-input full-width reg-alumno-nombre" placeholder="Nombre Completo del Alumno" required>
+                    <input type="text" class="login-input reg-alumno-mat" placeholder="Matrícula (ej: A0004075)" required>
+                    <input type="date" class="login-input reg-alumno-fecha" required title="Fecha de Nacimiento del Alumno (Debe ser menor de edad)">
+                    <select class="login-input full-width reg-alumno-grado" required>
+                        <option value="" disabled selected>Selecciona el Grado Escolar</option>
+                        <option value="Kinder 1">Kinder 1</option>
+                        <option value="Kinder 2">Kinder 2</option>
+                        <option value="Kinder 3">Kinder 3</option>
+                        <option value="1st Grade Elementary">1st Grade Elementary</option>
+                        <option value="2nd Grade Elementary">2nd Grade Elementary</option>
+                        <option value="3rd Grade Elementary">3rd Grade Elementary</option>
+                        <option value="4th Grade Elementary">4th Grade Elementary</option>
+                        <option value="5th Grade Elementary">5th Grade Elementary</option>
+                        <option value="6th Grade Elementary">6th Grade Elementary</option>
+                        <option value="1st Grade Middle School">1st Grade Middle School</option>
+                        <option value="2nd Grade Middle School">2nd Grade Middle School</option>
+                        <option value="3rd Grade Middle School">3rd Grade Middle School</option>
+                    </select>
+                </div>
+            </div>
+
+            <button type="button" class="btn-add-alumno" onclick="agregarCampoAlumno()">+ Agregar nuevo alumno</button>
+            <br><br>
+            <button type="submit" class="btn-mandar btn-add">COMPLETAR REGISTRO</button>
+            <button type="button" class="btn-mandar btn-volver" onclick="mostrarPantalla('inicio-container')">Cancelar</button>
+        </form>
+        <p id="mensaje-registro" class="mensaje-estado"></p>
+    </div>
+
+    <div id="perfil-container" class="tarjeta-principal">
+        <h1 class="titulo titulo-login">Mi Cuenta</h1>
+        <hr class="linea">
+        <div id="info-perfil" class="perfil-info"></div>
+        <button class="btn-mandar btn-peligro" onclick="cerrarSesion()">Cerrar Sesión</button>
+        <button class="btn-mandar btn-volver" onclick="mostrarPantalla('app-principal')">Regresar</button>
+    </div>
+
+    <div id="app-principal" class="tarjeta-principal">
+        <button class="btn-cuenta-top" onclick="verPerfil()">Mi Cuenta</button>
+        <h1 class="titulo">SafeFlow</h1>
+        <h2 class="subtitulo">interamericanschool</h2>
+        <hr class="linea">
+        <h2 class="instruccion">Ingresa nombre del alumno registrado</h2>
+
+        <div class="contenedor-busqueda">
+            <label class="search-label">
+                <input type="text" id="miInput" placeholder="Escribe aquí..." autocomplete="off">
+            </label>
+            <button class="btn-mandar btn-busqueda btn-add" onclick="anadirALista()" title="Añadir a la lista">+</button>
+            <button class="btn-mandar btn-busqueda" onclick="procesar()">MANDAR TODO</button>
+        </div>
+
+        <div id="lista-espera" class="lista-acompanantes"></div>
+        
+        <div class="contenedor-tarjetas-activas">
+            <div class="columna-activa">
+                <p id="mensaje-estado" class="mensaje-estado"></p>
+                <div id="tarjeta-alumno">
+                    <div id="indicador-estado" class="estado-oculto"></div>
+                    <div class="info-line"><b>Alumnos llamados:</b> <br><span id="display-name" style="color: #333; font-weight: 600; font-size: 18px; display: inline-block; margin-top: 5px;"></span></div>
+                    <button class="btn-listo" id="btn-listo" onclick="cerrarTarjeta()">LISTO</button>
+                </div>
+            </div>
+
+            <div class="columna-activa">
+                <p id="mensaje-co2" class="mensaje-estado"></p>
+                <div id="tarjeta-co2">
+                    <div class="info-line" style="font-size: 18px; color: #2ed573; margin-bottom: 5px;"><b>Total CO2 Saved</b></div>
+                    <div style="font-size: 40px; font-weight: 600; color: #333; margin: 10px 0;">
+                        <span id="display-total-co2">0</span>g
+                    </div>
+                    <div style="font-size: 12px; color: #888;">Saving 30g per student!</div>
+                </div>
+            </div>
+        </div>                                         
+
+        <div class="contenedor-inferior">
+            <div class="columna">
+                <h3 style="font-family:'Lexend', sans-serif; font-size: 16px; color: #030ea1; border-bottom: 2px solid #ddd; padding-bottom: 5px;">Student Log:</h3>
+                <div id="contenedor-historial"></div>
+            </div>
+            <div class="divisor-vertical"></div>
+            <div class="columna">
+                <h3 style="font-family:'Lexend', sans-serif; font-size: 16px; color: #030ea1; border-bottom: 2px solid #ddd; padding-bottom: 5px;">CO2 Saved:</h3>
+                <div id="contenedor-co2"></div> 
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Usuarios con nuevo formato (arreglo de alumnos)
+        let usuariosValidos = [
+            { 
+                usuario: "jaime", contrasena: "1",
+                padre: { nombre: "Jaime Padre", fechaNac: "1980-05-15", telefono: "8100000000" },
+                alumnos: [
+                    { nombre: "iker", matricula: "A01", fechaNac: "2015-01-01", grado: "4th Grade Elementary" },
+                    { nombre: "juancho", matricula: "A02", fechaNac: "2013-05-10", grado: "6th Grade Elementary" }
+                ]
+            }
+        ];
+
+        let usuarioActual = null;
+        let totalCO2 = 0; 
+        let listaNinosTemporal = [];
+
+        function mostrarPantalla(idPantalla) {
+            document.querySelectorAll('.tarjeta-principal').forEach(el => el.style.display = 'none');
+            document.getElementById(idPantalla).style.display = 'block';
+            document.getElementById('mensaje-login').textContent = '';
+            document.getElementById('mensaje-registro').textContent = '';
+        }
+
+        // --- UTILIDADES ---
+        function togglePassword(idInput) {
+            const input = document.getElementById(idInput);
+            input.type = input.type === "password" ? "text" : "password";
+        }
+
+        function calcularEdad(fechaString) {
+            const hoy = new Date();
+            const nacimiento = new Date(fechaString);
+            let edad = hoy.getFullYear() - nacimiento.getFullYear();
+            const m = hoy.getMonth() - nacimiento.getMonth();
+            if (m < 0 || (m === 0 && hoy.getDate() < nacimiento.getDate())) { edad--; }
+            return edad;
+        }
+
+        // --- REGISTRO ---
+        function agregarCampoAlumno() {
+            const contenedor = document.getElementById('contenedor-alumnos-registro');
+            const nuevoHtml = `
+                <div class="alumno-box form-grid">
+                    <input type="text" class="login-input full-width reg-alumno-nombre" placeholder="Nombre Completo del Alumno" required>
+                    <input type="text" class="login-input reg-alumno-mat" placeholder="Matrícula" required>
+                    <input type="date" class="login-input reg-alumno-fecha" required title="Debe ser menor de edad">
+                    <select class="login-input full-width reg-alumno-grado" required>
+                        <option value="" disabled selected>Selecciona el Grado Escolar</option>
+                        <option value="Kinder 1">Kinder 1</option><option value="Kinder 2">Kinder 2</option><option value="Kinder 3">Kinder 3</option>
+                        <option value="1st Grade Elementary">1st Grade Elementary</option><option value="2nd Grade Elementary">2nd Grade Elementary</option>
+                        <option value="3rd Grade Elementary">3rd Grade Elementary</option><option value="4th Grade Elementary">4th Grade Elementary</option>
+                        <option value="5th Grade Elementary">5th Grade Elementary</option><option value="6th Grade Elementary">6th Grade Elementary</option>
+                        <option value="1st Grade Middle School">1st Grade Middle School</option><option value="2nd Grade Middle School">2nd Grade Middle School</option>
+                        <option value="3rd Grade Middle School">3rd Grade Middle School</option>
+                    </select>
+                </div>`;
+            contenedor.insertAdjacentHTML('beforeend', nuevoHtml);
+        }
+
+        document.getElementById('registroForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const mensaje = document.getElementById('mensaje-registro');
+            
+            // Validar Padre (Mayor de 18)
+            const fechaPadre = document.getElementById('reg-padre-fecha').value;
+            if (calcularEdad(fechaPadre) < 18) {
+                mensaje.className = "mensaje-estado error";
+                mensaje.textContent = "El padre o tutor debe ser mayor de edad.";
+                return;
+            }
+
+            // Validar Alumnos (Menores de 18) y recopilar datos
+            const nodosAlumnos = document.querySelectorAll('.alumno-box');
+            let arrayAlumnos = [];
+            for (let nodo of nodosAlumnos) {
+                const nombre = nodo.querySelector('.reg-alumno-nombre').value.trim();
+                const matricula = nodo.querySelector('.reg-alumno-mat').value;
+                const fechaNac = nodo.querySelector('.reg-alumno-fecha').value;
+                const grado = nodo.querySelector('.reg-alumno-grado').value;
+
+                if (calcularEdad(fechaNac) >= 18) {
+                    mensaje.className = "mensaje-estado error";
+                    mensaje.textContent = `El alumno ${nombre} debe ser menor de edad.`;
+                    return;
+                }
+                arrayAlumnos.push({ nombre: nombre.toLowerCase(), matricula, fechaNac, grado });
+            }
+
+            const nuevoUsuario = document.getElementById('reg-usuario').value.trim().toLowerCase();
+            const nuevaContrasena = document.getElementById('reg-password').value;
+
+            if (usuariosValidos.find(u => u.usuario === nuevoUsuario)) {
+                mensaje.className = "mensaje-estado error";
+                mensaje.textContent = "Ese usuario ya existe.";
+                return;
+            }
+
+            usuariosValidos.push({
+                usuario: nuevoUsuario, contrasena: nuevaContrasena,
+                padre: {
+                    nombre: document.getElementById('reg-padre-nombre').value,
+                    fechaNac: fechaPadre,
+                    telefono: document.getElementById('reg-padre-tel').value
+                },
+                alumnos: arrayAlumnos
+            });
+
+            mensaje.className = "mensaje-estado exito";
+            mensaje.textContent = "¡Registro exitoso! Redirigiendo...";
+            setTimeout(() => { document.getElementById('registroForm').reset(); mostrarPantalla('login-container'); }, 1500);
+        });
+
+        // --- LOGIN ---
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault(); 
+            const user = document.getElementById('usuario-login').value.trim().toLowerCase();
+            const pass = document.getElementById('password-login').value;
+            const mensaje = document.getElementById('mensaje-login');
+
+            const usuarioEncontrado = usuariosValidos.find(u => u.usuario === user && u.contrasena === pass);
+
+            if (usuarioEncontrado) {
+                usuarioActual = usuarioEncontrado; // Guardar sesión
+                mensaje.className = "mensaje-estado exito";
+                mensaje.textContent = "¡Bienvenido!";
+                setTimeout(() => { mostrarPantalla('app-principal'); }, 800);
+            } else {
+                mensaje.className = "mensaje-estado error";
+                mensaje.textContent = "Usuario o contraseña incorrectos";
+            }
+        });
+
+        // --- PERFIL Y CERRAR SESIÓN ---
+        function verPerfil() {
+            mostrarPantalla('perfil-container');
+            let infoHtml = `<h3>Datos del Tutor</h3>
+                            <p><b>Nombre:</b> ${usuarioActual.padre.nombre}</p>
+                            <p><b>Teléfono:</b> ${usuarioActual.padre.telefono}</p>
+                            <hr style="border-top: 1px solid #ddd; margin: 15px 0;">
+                            <h3>Alumnos Registrados</h3>`;
+            
+            usuarioActual.alumnos.forEach(al => {
+                infoHtml += `<p>• ${al.nombre.toUpperCase()} - ${al.grado} (Mat: ${al.matricula})</p>`;
+            });
+            document.getElementById('info-perfil').innerHTML = infoHtml;
+        }
+
+        function cerrarSesion() {
+            if(confirm("¿Estás seguro de que deseas cerrar sesión?")) {
+                usuarioActual = null;
+                listaNinosTemporal = [];
+                document.getElementById('lista-espera').innerHTML = "";
+                document.getElementById('loginForm').reset();
+                mostrarPantalla('inicio-container');
+            }
+        }
+
+        // --- APP PRINCIPAL ---
+        function anadirALista() {
+            const input = document.getElementById('miInput');
+            const nombreIngresado = input.value.trim().toLowerCase();
+            const mensaje = document.getElementById('mensaje-estado');
+
+            if (nombreIngresado === "") return;
+
+            // Validar que el nombre pertenezca a los alumnos registrados del usuario
+            const alumnoRegistrado = usuarioActual.alumnos.find(a => a.nombre === nombreIngresado);
+
+            if (!alumnoRegistrado) {
+                mensaje.textContent = "Este alumno no está registrado en tu cuenta.";
+                mensaje.className = "mensaje-estado error";
+                return;
+            }
+
+            // Evitar duplicados en la lista de espera
+            if (!listaNinosTemporal.some(n => n.nombre === alumnoRegistrado.nombre)) {
+                listaNinosTemporal.push(alumnoRegistrado);
+                renderizarLista();
+            }
+            input.value = "";
+            mensaje.textContent = "";
+        }
+
+        function renderizarLista() {
+            const contenedor = document.getElementById('lista-espera');
+            contenedor.innerHTML = "";
+            listaNinosTemporal.forEach((nino, index) => {
+                const badge = document.createElement('div');
+                badge.className = 'badge-nino';
+                badge.innerHTML = `👤 ${nino.nombre.toUpperCase()} <button onclick="eliminarDeLista(${index})">×</button>`;
+                contenedor.appendChild(badge);
+            });
+        }
+
+        function eliminarDeLista(index) {
+            listaNinosTemporal.splice(index, 1);
+            renderizarLista();
+        }
+
+        function procesar() {
+            const input = document.getElementById('miInput');
+            const mensaje = document.getElementById('mensaje-estado');
+            
+            if (input.value.trim() !== "" && listaNinosTemporal.length === 0) { anadirALista(); }
+            if (listaNinosTemporal.length === 0) {
+                mensaje.textContent = "No hay alumnos válidos para mandar";
+                mensaje.className = "mensaje-estado error";
+                return;
+            }
+
+            mensaje.textContent = ""; 
+            const nombresUnidos = listaNinosTemporal.map(a => a.nombre.toUpperCase()).join('<br> • ');
+            document.getElementById('display-name').innerHTML = '• ' + nombresUnidos;
+
+            listaNinosTemporal.forEach(alumno => {
+                totalCO2 += 30; 
+                agregarAmbosLogs(alumno.nombre.toUpperCase(), alumno.grado); // Usando grado real
+            });
+
+            const numeroCo2 = document.getElementById('display-total-co2');
+            numeroCo2.textContent = totalCO2;
+            numeroCo2.classList.remove('animar-pop'); 
+            void numeroCo2.offsetWidth; 
+            numeroCo2.classList.add('animar-pop');
+
+            document.getElementById('tarjeta-alumno').style.display = "block";
+            document.getElementById('tarjeta-co2').style.display = "block";
+            
+            listaNinosTemporal = [];
+            renderizarLista();
+
+            const btnListo = document.getElementById('btn-listo');
+            const indicador = document.getElementById('indicador-estado');
+            btnListo.style.display = 'none'; 
+            indicador.className = 'estado-llamado';
+            indicador.innerText = 'Llamando...';
+            indicador.style.display = 'block';
+
+            setTimeout(() => {
+                indicador.className = 'estado-camino';
+                indicador.innerText = 'En camino...';
+                setTimeout(() => {
+                    indicador.className = 'estado-puerta';
+                    indicador.innerText = 'En puerta...';
+                    setTimeout(() => {
+                        indicador.innerText = '¡Ya puedes recogerlos!';
+                        btnListo.style.display = 'block';
+                    }, 5000); 
+                }, Math.floor(Math.random() * 3000) + 2000);
+            }, Math.floor(Math.random() * 3000) + 2000);
+        }
+
+        function agregarAmbosLogs(nombre, grado) {
+            const itemAlumno = document.createElement('div');
+            itemAlumno.className = 'item-historial';
+            itemAlumno.innerHTML = `<b>Student:</b> ${nombre} <br> <small><b>Grade:</b> ${grado} </small>`;
+            document.getElementById('contenedor-historial').prepend(itemAlumno);
+
+            const itemCO2 = document.createElement('div');
+            itemCO2.className = 'item-historial item-co2'; 
+            itemCO2.innerHTML = `<b>CO2:</b> 30g <br> <small>Shared trip</small>`;
+            document.getElementById('contenedor-co2').prepend(itemCO2);
+        }
+
+        function cerrarTarjeta() { document.getElementById('tarjeta-alumno').style.display = "none"; }
+    </script>
+    <div class="corner-text">team: Juancho, Iker and Jaime</div>
+</body>
+</html>
